@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>KotoStudio — تعلم اليابانية (نسخة الأندرويد والمتصفح)</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --bg-card: #171e26;
+      --bg-soft: #1f2933;
+      --text: #f3f6f9;
+      --muted: #9fb0c0;
+      --border: #2c3846;
+      --accent: #38bdf8;
+      --accent-text: #06131f;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --jp-hi: rgba(56, 189, 248, 0.16);
+      --vocab-hi: rgba(251, 191, 36, 0.24);
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      --font-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    }
+    [data-theme="light"] {
+      --bg: #f6f8fb;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2f7;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d9e4;
+      --accent: #0284c7;
+      --accent-text: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --jp-hi: rgba(2, 132, 199, 0.12);
+      --vocab-hi: rgba(217, 119, 6, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .navbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 0.15rem 0.5rem;
+      border-radius: 8px;
+      font-family: var(--font-jp);
+      font-weight: 800;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      min-height: 38px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; min-height: 32px; }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+    .ltr-box { direction: ltr; unicode-bidi: isolate; }
+    .rtl-box { direction: rtl; unicode-bidi: isolate; text-align: right; }
+    .jp-text {
+      font-family: var(--font-jp);
+      font-size: 1.25rem;
+      line-height: 1.85;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .jp-tok {
+      cursor: pointer;
+      padding: 0.05rem 0.12rem;
+      border-radius: 4px;
+    }
+    .jp-tok:hover { background: var(--jp-hi); }
+    .jp-tok.saved { background: var(--vocab-hi); border-bottom: 2px solid var(--warning); }
+    .romaji-text { color: var(--accent); font-size: 0.92rem; direction: ltr; unicode-bidi: isolate; }
+    .sub-en, .sub-it { color: var(--muted); font-size: 0.92rem; direction: ltr; unicode-bidi: isolate; }
+    .sub-ar { color: var(--text); font-size: 0.96rem; direction: rtl; unicode-bidi: isolate; }
+    .player-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 820px) {
+      .player-grid { grid-template-columns: 1fr; }
+    }
+    video, audio { width: 100%; border-radius: 10px; background: #000; }
+    .transcript-list {
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .sub-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      cursor: pointer;
+      background: var(--bg);
+    }
+    .sub-row.active { border-color: var(--accent); background: var(--jp-hi); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-card { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+    .hidden { display: none !important; }
+    .notice {
+      background: var(--bg-soft);
+      border-inline-start: 4px solid var(--accent);
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-badge">言</span>
+      <span id="ui-app-name">KotoStudio</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="btn btn-sm btn-primary" data-tab="player" id="tab-player"></button>
+      <button class="btn btn-sm" data-tab="import" id="tab-import"></button>
+      <button class="btn btn-sm" data-tab="vocab" id="tab-vocab"></button>
+      <button class="btn btn-sm" data-tab="practice" id="tab-practice"></button>
+    </div>
+    <div style="display:flex;gap:0.4rem;align-items:center;">
+      <select id="ui-lang-select" class="select" style="width:auto;padding:0.3rem 0.5rem;">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="it">Italiano</option>
+      </select>
+      <button id="theme-btn" class="btn btn-sm" type="button">☀️</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PLAYER VIEW -->
+    <section id="view-player" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
+        <strong id="ui-layers-label" style="font-size:0.85rem;"></strong>
+        <label><input type="checkbox" id="layer-japanese" checked /> <span id="lbl-ja"></span></label>
+        <label><input type="checkbox" id="layer-romaji" checked /> <span id="lbl-romaji"></span></label>
+        <label><input type="checkbox" id="layer-en" checked /> <span id="lbl-en"></span></label>
+        <label><input type="checkbox" id="layer-ar" checked /> <span id="lbl-ar"></span></label>
+        <label><input type="checkbox" id="layer-it" /> <span id="lbl-it"></span></label>
+        <label><input type="checkbox" id="opt-furigana" checked /> <span id="lbl-furi"></span></label>
+        <button id="export-srt-btn" class="btn btn-sm" style="margin-inline-start:auto;"></button>
+      </div>
+
+      <div class="player-grid">
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div class="card">
+            <div class="ltr-box">
+              <video id="media-player" controls playsinline></video>
+            </div>
+            <div class="ltr-box" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.6rem;align-items:center;">
+              <button class="btn btn-sm" id="prev-line-btn">⏮</button>
+              <button class="btn btn-sm" id="next-line-btn">⏭</button>
+              <button class="btn btn-sm" id="loop-btn">🔁 Loop</button>
+              <div style="margin-inline-start:auto;display:flex;gap:0.25rem;">
+                <button class="btn btn-sm speed-btn" data-speed="0.75">0.75x</button>
+                <button class="btn btn-sm speed-btn btn-primary" data-speed="1">1x</button>
+                <button class="btn btn-sm speed-btn" data-speed="1.25">1.25x</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="active-subtitle-box" style="min-height:120px;"></div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:0.65rem;">
+          <input id="transcript-search" class="input" type="search" />
+          <div id="transcript-list" class="transcript-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPORT VIEW -->
+    <section id="view-import" class="hidden" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <div class="notice" id="import-notice"></div>
+      <div class="card" style="display:flex;flex-direction:column;gap:0.75rem;">
+        <h2 id="import-title" style="margin:0;font-size:1.1rem;"></h2>
+        <label>
+          <div id="import-media-lbl" style="font-size:0.85rem;margin-bottom:0.25rem;"></div>
+          <input id="file-media-input" class="input" type="file" accept="video/*,audio/*" />
+        </label>
+        <label>
+          <div id="import-srt-lbl" style="font-size:0.85rem;margin-bottom:0.25rem;"></div>
+          <input id="file-srt-input" class="input" type="file" accept=".srt,.vtt,.txt" />
+        </label>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button id="load-local-btn" class="btn btn-primary"></button>
+          <button id="load-demo-btn" class="btn"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOCABULARY VIEW -->
+    <section id="view-vocab" class="hidden" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <h2 id="vocab-title" style="margin:0;font-size:1.2rem;"></h2>
+        <button id="export-anki-btn" class="btn btn-primary btn-sm"></button>
+      </div>
+      <div id="review-card-box" class="card"></div>
+      <div id="vocab-list-box" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+    </section>
+
+    <!-- PRACTICE VIEW -->
+    <section id="view-practice" class="hidden" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <div class="notice" id="shadow-notice"></div>
+      <div class="card" id="shadowing-box" style="display:flex;flex-direction:column;gap:0.7rem;"></div>
+      <div class="card" id="quiz-box" style="display:flex;flex-direction:column;gap:0.7rem;"></div>
+    </section>
+  </main>
+
+  <!-- WORD POPUP -->
+  <div id="word-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="card modal-card" style="display:flex;flex-direction:column;gap:0.6rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="wm-word" class="jp-text" style="font-size:1.5rem;"></strong>
+        <button id="wm-close" class="btn btn-sm">✕</button>
+      </div>
+      <div id="wm-meta" style="display:flex;gap:0.4rem;flex-wrap:wrap;"></div>
+      <div id="wm-meanings" style="font-size:0.9rem;"></div>
+      <div id="wm-context" class="jp-text" style="font-size:0.95rem;background:var(--bg);padding:0.5rem;border-radius:8px;"></div>
+      <button id="wm-save" class="btn btn-primary"></button>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      ar: {
+        appName: "كوتو ستوديو (النسخة المستقلة)",
+        tabPlayer: "المشغل والدرس",
+        tabImport: "فتح فيديو/ملف من الهاتف",
+        tabVocab: "المفردات (SM-2)",
+        tabPractice: "التدريب",
+        layers: "طبقات الترجمة:",
+        ja: "اليابانية", romaji: "روماجي", en: "الإنجليزية", ar: "العربية", it: "الإيطالية", furi: "فوريغانا",
+        exportSrt: "تصدير SRT",
+        searchPh: "ابحث في النص أو الترجمات...",
+        importNotice: "تعمل هذه الصفحة بالكامل داخل متصفح الأندرويد أو الكمبيوتر بدون خادم. اختر ملف فيديو/صوت من جهازك (ومعه ملف .srt/.vtt إن وجد) أو جرّب الدرس التجريبي.",
+        importTitle: "تشغيل ملف محلي من جهازك",
+        mediaLbl: "ملف الفيديو أو الصوت (MP4 / MP3 / WAV / M4A)",
+        srtLbl: "ملف الترجمة اختياري (.srt أو .vtt)",
+        loadBtn: "فتح في المشغل",
+        demoBtn: "استعادة الدرس التجريبي",
+        vocabTitle: "بطاقات المراجعة SM-2",
+        exportAnki: "تصدير Anki CSV",
+        showAns: "إظهار الإجابة",
+        again: "مرة أخرى", hard: "صعب", good: "جيد", easy: "سهل",
+        noDue: "لا توجد بطاقات مستحقة الآن. اضغط على أي كلمة يابانية لحفظها!",
+        addCard: "أضف إلى البطاقات",
+        addedCard: "تم الحفظ!",
+        replay: "تشغيل اللحظة",
+        shadowNotice: "ملاحظة: تسجيل الترديد في وضع Shadowing أداة مساعدة ذاتية وليس تقييماً رسمياً للنطق.",
+        playOrig: "تشغيل الجملة",
+        recMic: "تسجيل صوتي",
+        stopMic: "إيقاف",
+        nextLine: "الجملة التالية",
+        quizTitle: "اختبار ملء الفراغات السريع"
+      },
+      en: {
+        appName: "KotoStudio (Standalone)",
+        tabPlayer: "Player & Lesson",
+        tabImport: "Open Phone Video/Audio",
+        tabVocab: "Vocabulary (SM-2)",
+        tabPractice: "Practice",
+        layers: "Subtitle Layers:",
+        ja: "Japanese", romaji: "Romaji", en: "English", ar: "Arabic", it: "Italian", furi: "Furigana",
+        exportSrt: "Export SRT",
+        searchPh: "Search transcript or translations...",
+        importNotice: "This page runs 100% inside your Android or desktop browser with zero server. Pick a local video/audio file (plus optional .srt/.vtt) or use the built-in Demo.",
+        importTitle: "Open Local Media from Device",
+        mediaLbl: "Video or Audio file (MP4 / MP3 / WAV / M4A)",
+        srtLbl: "Optional Subtitle file (.srt or .vtt)",
+        loadBtn: "Open in Player",
+        demoBtn: "Load Demo Lesson",
+        vocabTitle: "SM-2 Flashcards",
+        exportAnki: "Export Anki CSV",
+        showAns: "Show Answer",
+        again: "Again", hard: "Hard", good: "Good", easy: "Easy",
+        noDue: "No cards due right now. Tap any Japanese word to save it!",
+        addCard: "Add to Flashcards",
+        addedCard: "Saved!",
+        replay: "Replay Moment",
+        shadowNotice: "Note: Shadowing recording is a self-study aid, not a definitive pronunciation assessment.",
+        playOrig: "Play Line",
+        recMic: "Record Mic",
+        stopMic: "Stop",
+        nextLine: "Next Line",
+        quizTitle: "Quick Fill-in-the-Blank Quiz"
+      },
+      it: {
+        appName: "KotoStudio (Standalone)",
+        tabPlayer: "Player e Lezione",
+        tabImport: "Apri Video/Audio",
+        tabVocab: "Vocabolario (SM-2)",
+        tabPractice: "Pratica",
+        layers: "Livelli Sottotitoli:",
+        ja: "Giapponese", romaji: "Romaji", en: "Inglese", ar: "Arabo", it: "Italiano", furi: "Furigana",
+        exportSrt: "Esporta SRT",
+        searchPh: "Cerca nel testo o nelle traduzioni...",
+        importNotice: "Questa pagina funziona al 100% nel browser Android o desktop senza server. Scegli un file locale (e opzionalmente .srt/.vtt) oppure la Demo.",
+        importTitle: "Apri File Locale dal Dispositivo",
+        mediaLbl: "File Video o Audio (MP4 / MP3 / WAV / M4A)",
+        srtLbl: "File Sottotitoli opzionale (.srt o .vtt)",
+        loadBtn: "Apri nel Player",
+        demoBtn: "Carica Lezione Demo",
+        vocabTitle: "Flashcard SM-2",
+        exportAnki: "Esporta CSV Anki",
+        showAns: "Mostra Risposta",
+        again: "Ripeti", hard: "Difficile", good: "Bene", easy: "Facile",
+        noDue: "Nessuna card in scadenza. Tocca una parola giapponese per salvarla!",
+        addCard: "Aggiungi alle Flashcard",
+        addedCard: "Salvato!",
+        replay: "Riproduci Momento",
+        shadowNotice: "Nota: la registrazione Shadowing è un supporto allo studio autonomo, non una valutazione certificata.",
+        playOrig: "Ascolta Frase",
+        recMic: "Registra Microfono",
+        stopMic: "Ferma",
+        nextLine: "Prossima Frase",
+        quizTitle: "Quiz Completa gli Spazi"
+      }
+    };
+
+    const MINI_DICT = {
+      "今日": { reading: "きょう", romaji: "kyou", en: "today", ar: "اليوم", it: "oggi", jlpt: "N5" },
+      "天気": { reading: "てんき", romaji: "tenki", en: "weather", ar: "الطقس", it: "tempo", jlpt: "N5" },
+      "朝": { reading: "あさ", romaji: "asa", en: "morning", ar: "صباح", it: "mattina", jlpt: "N5" },
+      "駅": { reading: "えき", romaji: "eki", en: "station", ar: "محطة", it: "stazione", jlpt: "N5" },
+      "コーヒー": { reading: "こーひー", romaji: "koohii", en: "coffee", ar: "قهوة", it: "caffè", jlpt: "N5" },
+      "電車": { reading: "でんしゃ", romaji: "densha", en: "train", ar: "قطار", it: "treno", jlpt: "N5" },
+      "東京": { reading: "とうきょう", romaji: "toukyou", en: "Tokyo", ar: "طوكيو", it: "Tokyo", jlpt: "N5" },
+      "毎日": { reading: "まいにち", romaji: "mainichi", en: "every day", ar: "كل يوم", it: "ogni giorno", jlpt: "N5" },
+      "日本語": { reading: "にほんご", romaji: "nihongo", en: "Japanese language", ar: "اللغة اليابانية", it: "giapponese", jlpt: "N5" },
+      "勉強": { reading: "べんきょう", romaji: "benkyou", en: "study", ar: "دراسة", it: "studio", jlpt: "N5" },
+      "動画": { reading: "どうが", romaji: "douga", en: "video", ar: "فيديو", it: "video", jlpt: "N3" },
+      "発音": { reading: "はつおん", romaji: "hatsuon", en: "pronunciation", ar: "النطق", it: "pronuncia", jlpt: "N4" },
+      "単語": { reading: "たんご", romaji: "tango", en: "word; vocabulary", ar: "كلمة", it: "parola", jlpt: "N4" },
+      "練習": { reading: "れんしゅう", romaji: "renshuu", en: "practice", ar: "تدريب", it: "pratica", jlpt: "N4" },
+      "一緒": { reading: "いっしょ", romaji: "issho", en: "together", ar: "معاً", it: "insieme", jlpt: "N5" }
+    };
+
+    const DEMO_SUBS = [
+      { id: 1, start: 0, end: 3.5, ja: "おはようございます。今日はいい天気ですね。", romaji: "ohayou gozaimasu. kyou wa ii tenki desu ne.", en: "Good morning. The weather is nice today, isn't it?", ar: "صباح الخير. الطقس جميل اليوم، أليس كذلك؟", it: "Buongiorno. Oggi c'è bel tempo, vero?", tokens: ["おはよう", "ございます", "。", "今日", "は", "いい", "天気", "ですね", "。"] },
+      { id: 2, start: 3.5, end: 7.0, ja: "朝、駅の前で美味しいコーヒーを飲みます。", romaji: "asa, eki no mae de oishii koohii o nomimasu.", en: "In the morning, I drink delicious coffee in front of the station.", ar: "في الصباح، أشرب قهوة لذيذة أمام المحطة.", it: "La mattina bevo un caffè delizioso davanti alla stazione.", tokens: ["朝", "、", "駅", "の前で", "美味しい", "コーヒー", "を", "飲みます", "。"] },
+      { id: 3, start: 7.0, end: 10.8, ja: "それから電車に乗って東京へ行きます。", romaji: "sorekara densha ni notte toukyou e ikimasu.", en: "Then I take the train and go to Tokyo.", ar: "بعد ذلك أركب القطار وأذهب إلى طوكيو.", it: "Poi prendo il treno e vado a Tokyo.", tokens: ["それから", "電車", "に乗って", "東京", "へ", "行きます", "。"] },
+      { id: 4, start: 10.8, end: 14.5, ja: "毎日少しずつ日本語を勉強しています。", romaji: "mainichi sukoshi zutsu nihongo o benkyou shite imasu.", en: "I study Japanese little by little every day.", ar: "أدرس اللغة اليابانية شيئاً فشيئاً كل يوم.", it: "Studio il giapponese un po' alla volta ogni giorno.", tokens: ["毎日", "少しずつ", "日本語", "を", "勉強", "しています", "。"] },
+      { id: 5, start: 14.5, end: 18.2, ja: "動画を見ながら発音と単語を練習します。", romaji: "douga o minagara hatsuon to tango o renshuu shimasu.", en: "While watching videos, I practice pronunciation and vocabulary.", ar: "أثناء مشاهدة الفيديوهات، أتدرب على النطق والمفردات.", it: "Guardando i video, esercito la pronuncia e il vocabolario.", tokens: ["動画", "を見ながら", "発音", "と", "単語", "を", "練習", "します", "。"] },
+      { id: 6, start: 18.2, end: 22.0, ja: "一緒に楽しく続けましょう。", romaji: "issho ni tanoshiku tsuzukemashou.", en: "Let's keep going together and have fun!", ar: "لنواصل التعلم معاً بمتعة!", it: "Continuiamo insieme divertendoci!", tokens: ["一緒", "に", "楽しく", "続けましょう", "。"] }
+    ];
+
+    function generateDemoWavUrl() {
+      const sr = 8000, dur = 22, len = sr * dur;
+      const buf = new ArrayBuffer(44 + len * 2);
+      const view = new DataView(buf);
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF"); view.setUint32(4, 36 + len * 2, true); writeStr(8, "WAVEfmt ");
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, "data"); view.setUint32(40, len * 2, true);
+      const freqs = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3];
+      const bounds = [0, 3.5, 7, 10.8, 14.5, 18.2, 22];
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        let idx = 0;
+        for (let b = 0; b < bounds.length - 1; b++) if (t >= bounds[b] && t < bounds[b + 1]) idx = b;
+        const env = Math.exp(-3.2 * (t - bounds[idx])) * 0.25 + 0.015;
+        const s = Math.max(-1, Math.min(1, env * Math.sin(2 * Math.PI * freqs[idx] * t)));
+        view.setInt16(44 + i * 2, s * 32767, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    }
+
+    const state = {
+      lang: localStorage.getItem("ks_lang") || "ar",
+      theme: localStorage.getItem("ks_theme") || "dark",
+      layers: JSON.parse(localStorage.getItem("ks_layers") || '{"japanese":true,"romaji":true,"en":true,"ar":true,"it":false,"furi":true}'),
+      subs: [...DEMO_SUBS],
+      vocab: JSON.parse(localStorage.getItem("ks_vocab") || "[]"),
+      loop: false,
+      activeIdx: -1,
+      shadowIdx: 0,
+      showCardAns: false,
+      mediaRecorder: null,
+      recUrl: null
+    };
+
+    const player = document.getElementById("media-player");
+    player.src = generateDemoWavUrl();
+
+    function saveState() {
+      localStorage.setItem("ks_lang", state.lang);
+      localStorage.setItem("ks_theme", state.theme);
+      localStorage.setItem("ks_layers", JSON.stringify(state.layers));
+      localStorage.setItem("ks_vocab", JSON.stringify(state.vocab));
+    }
+
+    function applyI18n() {
+      const t = I18N[state.lang] || I18N.ar;
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("theme-btn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("ui-lang-select").value = state.lang;
+      document.getElementById("ui-app-name").textContent = t.appName;
+      document.getElementById("tab-player").textContent = t.tabPlayer;
+      document.getElementById("tab-import").textContent = t.tabImport;
+      document.getElementById("tab-vocab").textContent = `${t.tabVocab} (${state.vocab.length})`;
+      document.getElementById("tab-practice").textContent = t.tabPractice;
+      document.getElementById("ui-layers-label").textContent = t.layers;
+      document.getElementById("lbl-ja").textContent = t.ja;
+      document.getElementById("lbl-romaji").textContent = t.romaji;
+      document.getElementById("lbl-en").textContent = t.en;
+      document.getElementById("lbl-ar").textContent = t.ar;
+      document.getElementById("lbl-it").textContent = t.it;
+      document.getElementById("lbl-furi").textContent = t.furi;
+      document.getElementById("export-srt-btn").textContent = t.exportSrt;
+      document.getElementById("transcript-search").placeholder = t.searchPh;
+      document.getElementById("import-notice").textContent = t.importNotice;
+      document.getElementById("import-title").textContent = t.importTitle;
+      document.getElementById("import-media-lbl").textContent = t.mediaLbl;
+      document.getElementById("import-srt-lbl").textContent = t.srtLbl;
+      document.getElementById("load-local-btn").textContent = t.loadBtn;
+      document.getElementById("load-demo-btn").textContent = t.demoBtn;
+      document.getElementById("vocab-title").textContent = t.vocabTitle;
+      document.getElementById("export-anki-btn").textContent = t.exportAnki;
+      document.getElementById("shadow-notice").textContent = t.shadowNotice;
+      renderTranscript();
+      renderActiveSubtitle();
+      renderVocab();
+      renderPractice();
+    }
+
+    function renderSubHtml(sub) {
+      const l = state.layers;
+      const savedSet = new Set(state.vocab.map(v => v.word));
+      const showJa = l.japanese || (!l.romaji && !l.en && !l.ar && !l.it);
+      let html = "";
+      if (showJa) {
+        const toks = sub.tokens && sub.tokens.length ? sub.tokens : [sub.ja];
+        html += `<div class="jp-text" lang="ja" dir="ltr">` + toks.map(tok => {
+          const info = MINI_DICT[tok];
+          const cls = savedSet.has(tok) ? "jp-tok saved" : "jp-tok";
+          const inner = (l.furi && info && /[\u4e00-\u9faf]/.test(tok)) ? `<ruby>${tok}<rt>${info.reading}</rt></ruby>` : tok;
+          return `<span class="${cls}" data-tok="${tok}" data-sub="${sub.id}">${inner}</span>`;
+        }).join("") + `</div>`;
+      }
+      if (l.romaji && sub.romaji) html += `<div class="romaji-text">${sub.romaji}</div>`;
+      if (l.en && sub.en) html += `<div class="sub-en">${sub.en}</div>`;
+      if (l.ar && sub.ar) html += `<div class="sub-ar">${sub.ar}</div>`;
+      if (l.it && sub.it) html += `<div class="sub-it">${sub.it}</div>`;
+      return html;
+    }
+
+    function renderActiveSubtitle() {
+      const box = document.getElementById("active-subtitle-box");
+      const sub = state.subs[state.activeIdx];
+      box.innerHTML = sub ? renderSubHtml(sub) : `<div style="color:var(--muted);text-align:center;padding:1.5rem 0;">▶</div>`;
+    }
+
+    function renderTranscript() {
+      const list = document.getElementById("transcript-list");
+      const q = document.getElementById("transcript-search").value.trim().toLowerCase();
+      const filtered = state.subs.filter(s => !q || [s.ja, s.romaji, s.en, s.ar, s.it].some(x => (x || "").toLowerCase().includes(q)));
+      list.innerHTML = filtered.map(s => {
+        const idx = state.subs.indexOf(s);
+        return `<div class="sub-row ${idx === state.activeIdx ? "active" : ""}" data-seek="${s.start}">
+          <span class="badge ltr-box">${Math.floor(s.start)}s – ${Math.floor(s.end)}s</span>
+          ${renderSubHtml(s)}
+        </div>`;
+      }).join("");
+    }
+
+    document.body.addEventListener("click", (e) => {
+      const tokEl = e.target.closest(".jp-tok");
+      if (tokEl) {
+        e.stopPropagation();
+        const word = tokEl.dataset.tok;
+        const subId = Number(tokEl.dataset.sub);
+        const sub = state.subs.find(s => s.id === subId) || { ja: "", start: 0 };
+        openWordModal(word, sub);
+        return;
+      }
+      const rowEl = e.target.closest(".sub-row");
+      if (rowEl) {
+        player.currentTime = Number(rowEl.dataset.seek);
+        player.play().catch(() => {});
+      }
+    });
+
+    function openWordModal(word, sub) {
+      const t = I18N[state.lang];
+      const info = MINI_DICT[word] || { reading: word, romaji: "", en: "—", ar: "—", it: "—", jlpt: "" };
+      document.getElementById("wm-word").textContent = word;
+      document.getElementById("wm-meta").innerHTML =
+        (info.reading ? `<span class="badge">${info.reading}</span>` : "") +
+        (info.romaji ? `<span class="badge ltr-box">${info.romaji}</span>` : "") +
+        (info.jlpt ? `<span class="badge">${info.jlpt}</span>` : "");
+      document.getElementById("wm-meanings").innerHTML = `<div>EN: ${info.en}</div><div dir="rtl">AR: ${info.ar}</div><div>IT: ${info.it}</div>`;
+      document.getElementById("wm-context").textContent = sub.ja;
+      const saveBtn = document.getElementById("wm-save");
+      saveBtn.textContent = t.addCard;
+      saveBtn.disabled = false;
+      saveBtn.onclick = () => {
+        state.vocab.unshift({
+          id: Date.now(), word, reading: info.reading, romaji: info.romaji,
+          en: info.en, ar: info.ar, it: info.it, sentence: sub.ja,
+          timestamp: sub.start, ef: 2.5, interval: 0, reps: 0, nextReview: Date.now()
+        });
+        saveState();
+        saveBtn.textContent = t.addedCard;
+        saveBtn.disabled = true;
+        applyI18n();
+      };
+      document.getElementById("word-modal").classList.remove("hidden");
+    }
+    document.getElementById("wm-close").onclick = () => document.getElementById("word-modal").classList.add("hidden");
+
+    player.ontimeupdate = () => {
+      const cur = player.currentTime;
+      const idx = state.subs.findIndex(s => cur >= s.start && cur < s.end);
+      if (state.loop && state.activeIdx >= 0) {
+        const active = state.subs[state.activeIdx];
+        if (active && cur >= active.end - 0.08) player.currentTime = active.start;
+      }
+      if (idx !== state.activeIdx) {
+        state.activeIdx = idx;
+        renderActiveSubtitle();
+        renderTranscript();
+      }
+    };
+
+    document.getElementById("prev-line-btn").onclick = () => {
+      const next = Math.max(0, (state.activeIdx > 0 ? state.activeIdx : 0) - 1);
+      if (state.subs[next]) { player.currentTime = state.subs[next].start; player.play().catch(() => {}); }
+    };
+    document.getElementById("next-line-btn").onclick = () => {
+      const next = Math.min(state.subs.length - 1, Math.max(0, state.activeIdx) + 1);
+      if (state.subs[next]) { player.currentTime = state.subs[next].start; player.play().catch(() => {}); }
+    };
+    document.getElementById("loop-btn").onclick = (e) => {
+      state.loop = !state.loop;
+      e.target.classList.toggle("btn-primary", state.loop);
+    };
+    document.querySelectorAll(".speed-btn").forEach(b => {
+      b.onclick = () => {
+        player.playbackRate = Number(b.dataset.speed);
+        document.querySelectorAll(".speed-btn").forEach(x => x.classList.remove("btn-primary"));
+        b.classList.add("btn-primary");
+      };
+    });
+
+    ["japanese", "romaji", "en", "ar", "it"].forEach(k => {
+      const el = document.getElementById(`layer-${k}`);
+      el.checked = state.layers[k];
+      el.onchange = () => { state.layers[k] = el.checked; saveState(); renderActiveSubtitle(); renderTranscript(); };
+    });
+    const furiEl = document.getElementById("opt-furigana");
+    furiEl.checked = state.layers.furi;
+    furiEl.onchange = () => { state.layers.furi = furiEl.checked; saveState(); renderActiveSubtitle(); renderTranscript(); };
+
+    document.getElementById("transcript-search").oninput = renderTranscript;
+
+    function parseSrtOrVtt(text) {
+      const blocks = text.replace(/^WEBVTT.*?\n\n/s, "").trim().split(/\r?\n\r?\n/);
+      const out = [];
+      const toSec = (s) => {
+        const p = s.replace(",", ".").split(":");
+        return p.length === 3 ? (+p[0]*3600 + +p[1]*60 + +p[2]) : (+p[0]*60 + +p[1]);
+      };
+      blocks.forEach((b, i) => {
+        const lines = b.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const mLine = lines.find(l => l.includes("-->"));
+        if (!mLine) return;
+        const m = mLine.match(/(\d{1,2}:?\d{2}:\d{2}[.,]\d{3})\s*-->\s*(\d{1,2}:?\d{2}:\d{2}[.,]\d{3})/);
+        if (!m) return;
+        const body = lines.slice(lines.indexOf(mLine) + 1).join(" ").replace(/<[^>]+>/g, "");
+        if (body) out.push({ id: i + 1, start: toSec(m[1]), end: toSec(m[2]), ja: body, romaji: "", en: "", ar: "", it: "", tokens: body.split("") });
+      });
+      return out;
+    }
+
+    document.getElementById("load-local-btn").onclick = async () => {
+      const mFile = document.getElementById("file-media-input").files[0];
+      const sFile = document.getElementById("file-srt-input").files[0];
+      if (mFile) player.src = URL.createObjectURL(mFile);
+      if (sFile) {
+        const txt = await sFile.text();
+        const parsed = parseSrtOrVtt(txt);
+        if (parsed.length) state.subs = parsed;
+      }
+      switchTab("player");
+      applyI18n();
+    };
+    document.getElementById("load-demo-btn").onclick = () => {
+      player.src = generateDemoWavUrl();
+      state.subs = [...DEMO_SUBS];
+      switchTab("player");
+      applyI18n();
+    };
+
+    document.getElementById("export-srt-btn").onclick = () => {
+      const fmt = (s) => {
+        const ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), sec = Math.floor((ms % 60000) / 1000), rem = ms % 1000;
+        return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")},${String(rem).padStart(3,"0")}`;
+      };
+      const out = state.subs.map((s, i) => `${i+1}\n${fmt(s.start)} --> ${fmt(s.end)}\n${s.ja}\n${s.romaji}\n${s.ar}\n`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([out], { type: "text/plain;charset=utf-8" }));
+      a.download = "kotostudio_subtitles.srt";
+      a.click();
+    };
+
+    function renderVocab() {
+      const t = I18N[state.lang];
+      const due = state.vocab.filter(v => v.nextReview <= Date.now());
+      const box = document.getElementById("review-card-box");
+      if (!due.length) {
+        box.innerHTML = `<p style="margin:0;text-align:center;">${t.noDue}</p>`;
+      } else {
+        const c = due[0];
+        box.innerHTML = `<div style="text-align:center;">
+          <div class="jp-text" style="font-size:2rem;font-weight:700;">${c.word}</div>
+          <div class="jp-text" style="font-size:1rem;color:var(--muted);">${c.sentence || ""}</div>
+          ${!state.showCardAns ? `<button id="show-ans-btn" class="btn btn-primary" style="margin-top:0.7rem;">${t.showAns}</button>` : `
+            <div style="margin-top:0.6rem;"><strong>${c.reading}</strong> <span class="romaji-text">${c.romaji}</span></div>
+            <div>${c.en} • ${c.ar} • ${c.it}</div>
+            <div style="display:flex;gap:0.4rem;justify-content:center;margin-top:0.7rem;flex-wrap:wrap;">
+              <button class="btn btn-danger rate-btn" data-q="1">${t.again}</button>
+              <button class="btn rate-btn" data-q="3">${t.hard}</button>
+              <button class="btn btn-primary rate-btn" data-q="4">${t.good}</button>
+              <button class="btn rate-btn" data-q="5">${t.easy}</button>
+            </div>`}
+        </div>`;
+        const sa = document.getElementById("show-ans-btn");
+        if (sa) sa.onclick = () => { state.showCardAns = true; renderVocab(); };
+        box.querySelectorAll(".rate-btn").forEach(b => b.onclick = () => {
+          const q = Number(b.dataset.q);
+          if (q < 3) { c.reps = 0; c.interval = 1; }
+          else { c.interval = c.reps === 0 ? 1 : c.reps === 1 ? 6 : Math.round(c.interval * c.ef); c.reps++; }
+          c.ef = Math.max(1.3, c.ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+          c.nextReview = Date.now() + c.interval * 86400000;
+          state.showCardAns = false;
+          saveState();
+          applyI18n();
+        });
+      }
+      document.getElementById("vocab-list-box").innerHTML = state.vocab.map(c => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div><strong class="jp-text">${c.word}</strong> <span class="romaji-text">${c.romaji}</span><div style="font-size:0.85rem;color:var(--muted);">${c.en} • ${c.ar}</div></div>
+          <button class="btn btn-sm replay-btn" data-ts="${c.timestamp}">▶ ${t.replay}</button>
+        </div>`).join("");
+      document.querySelectorAll(".replay-btn").forEach(b => b.onclick = () => {
+        switchTab("player");
+        player.currentTime = Number(b.dataset.ts);
+        player.play().catch(() => {});
+      });
+    }
+
+    document.getElementById("export-anki-btn").onclick = () => {
+      const rows = [["Japanese","Reading","Romaji","English","Arabic","Italian","Source","Timestamp"], ...state.vocab.map(c => [c.word,c.reading,c.romaji,c.en,c.ar,c.it,c.sentence,Math.round(c.timestamp)])];
+      const csv = "\ufeff" + rows.map(r => r.map(x => `"${String(x||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "kotostudio_anki.csv";
+      a.click();
+    };
+
+    function renderPractice() {
+      const t = I18N[state.lang];
+      const line = state.subs[state.shadowIdx % state.subs.length];
+      const sBox = document.getElementById("shadowing-box");
+      if (line) {
+        sBox.innerHTML = `<div class="jp-text">${line.ja}</div><div class="romaji-text">${line.romaji}</div><div class="sub-ar">${line.ar}</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button id="sh-play" class="btn btn-primary btn-sm">▶ ${t.playOrig}</button>
+            <button id="sh-rec" class="btn btn-sm">🎙 ${t.recMic}</button>
+            <button id="sh-next" class="btn btn-sm">${t.nextLine}</button>
+          </div>${state.recUrl ? `<audio controls src="${state.recUrl}"></audio>` : ""}`;
+        document.getElementById("sh-play").onclick = () => {
+          player.currentTime = line.start; player.play().catch(() => {});
+          setTimeout(() => player.pause(), Math.max(500, (line.end - line.start) * 1000));
+        };
+        document.getElementById("sh-next").onclick = () => { state.shadowIdx++; state.recUrl = null; renderPractice(); };
+        document.getElementById("sh-rec").onclick = async (e) => {
+          if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
+            state.mediaRecorder.stop();
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const mr = new MediaRecorder(stream);
+            const chunks = [];
+            mr.ondataavailable = ev => chunks.push(ev.data);
+            mr.onstop = () => { state.recUrl = URL.createObjectURL(new Blob(chunks)); stream.getTracks().forEach(tr => tr.stop()); renderPractice(); };
+            mr.start();
+            state.mediaRecorder = mr;
+            e.target.textContent = `⏹ ${t.stopMic}`;
+            e.target.classList.add("btn-danger");
+          } catch { alert("Mic unavailable"); }
+        };
+      }
+      const qLine = state.subs[0];
+      const qBox = document.getElementById("quiz-box");
+      if (qLine && qLine.tokens && qLine.tokens.length > 2) {
+        const ans = qLine.tokens[3] || qLine.tokens[0];
+        const masked = qLine.ja.replace(ans, " ____ ");
+        const opts = [ans, "電車", "コーヒー", "東京"].filter((v, i, a) => a.indexOf(v) === i);
+        qBox.innerHTML = `<strong>${t.quizTitle}</strong><div class="jp-text">${masked}</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">${opts.map(o => `<button class="btn btn-sm q-opt" data-o="${o}">${o}</button>`).join("")}</div>`;
+        qBox.querySelectorAll(".q-opt").forEach(b => b.onclick = () => {
+          b.classList.add(b.dataset.o === ans ? "btn-primary" : "btn-danger");
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      ["player", "import", "vocab", "practice"].forEach(k => {
+        document.getElementById(`view-${k}`).classList.toggle("hidden", k !== tab);
+        document.getElementById(`tab-${k}`).classList.toggle("btn-primary", k === tab);
+      });
+    }
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.getElementById("ui-lang-select").onchange = (e) => { state.lang = e.target.value; saveState(); applyI18n(); };
+    document.getElementById("theme-btn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; saveState(); applyI18n(); };
+
+    applyI18n();
+  </script>
+</body>
+</html>
